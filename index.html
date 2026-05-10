@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HH Vortex</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="liquid-layer"><div class="orb"></div></div>
+
+    <nav class="sidebar">
+        <img src="logo.png" alt="logo" class="user-logo">
+        <div class="icon-btn"> <i class="fa-solid fa-gear"></i> </div>
+    </nav>
+
+    <main class="workspace" id="mainWrokspace">
+        <div id="output"></div>
+
+        <div class="landing-content" id="landingUI">
+            <div class="hero-text">
+                <h1>HH Vortex <span>Intelligence.</span></h1>
+            </div>
+
+            <div class="action-grid">
+
+                <div class="action-card" onclick="quickPrompt('Introduce yourself')">
+                    <!-- user icon  -->
+                    <i class="fa-solid fa-user"></i>
+                    <h3>Identity</h3>
+                    <p>Learn about HH Vortex</p>
+                </div>
+
+                <div class="action-card" onclick="quickPrompt('Explain Glassmorphism')">
+                    <!-- layer group icon  -->
+                    <i class="fa-solid fa-layer-group"></i>
+                    <h3>Desing</h3>
+                    <p>UI/UX priciples</p>
+                </div>
+
+                <div class="action-card" onclick="quickPrompt('Write a JavaScript function')">
+                    <!-- code icon  -->
+                    <i class="fa-solid fa-code"></i>
+                    <h3>Code</h3>
+                    <p>Neural scripting</p>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <!-- terminal icon  -->
+                <i class="fa-solid fa-code" style="color: var(--text-s); font-size: 14px;"></i>
+                <input type="text" id="inp" placeholder="Message HH Vortex...">
+                <button id="btn" style="background: none; border: none; color: var(--accent); cursor: pointer;">
+                    <!-- right arrow icon  -->
+                     <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+
+
+    
+
+
+
+</body>
+</html>

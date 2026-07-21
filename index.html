@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HH Vortex</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css">    
 </head>
 <body>
     <div class="liquid-layer"><div class="orb"></div></div>
@@ -51,6 +51,22 @@
                 <!-- terminal icon  -->
                 <i class="fa-solid fa-code" style="color: var(--text-s); font-size: 14px;"></i>
                 <input type="text" id="inp" placeholder="Message HH Vortex...">
+
+
+                <div class="custom-dropdown" id="vortexDropdown">
+                    <div class="dropdown-trigger" id="dropdownTrigger">
+                        <span id="selectedLabel">Gemini</span>
+                        <i class="fa-solid fa-angle-down dropdown-arrow-icon"></i>
+                    </div>
+
+                    <div class="dropdown-menu ">
+                        <div class="dropdown-item selected" data-value="gemini">Gemini</div>
+                        <div class="dropdown-item " data-value="gemma">Gemma</div>
+                    </div>
+
+                </div>
+
+
                 <button id="btn" style="background: none; border: none; color: var(--accent); cursor: pointer;">
                     <!-- right arrow icon  -->
                      <i class="fa-solid fa-arrow-right"></i>
@@ -80,8 +96,37 @@
         const inp = document.getElementById("inp");
         const btn = document.getElementById("btn");
         const output = document.getElementById("output");
-        const workspace = document.getElementById("mainWrokspace");
+        const workspace = document.getElementById("mainWrokspace");      
+        
+        const dropdown = document.getElementById("vortexDropdown");
+        const dropdownTrigger = document.getElementById("dropdownTrigger");
+        const selectedLabel = document.getElementById("selectedLabel");
+        const dropdownItem = document.querySelectorAll(".dropdown-item")
 
+
+        let currentEngine = "gemini";
+
+
+        dropdownTrigger.addEventListener("click", (e)=>{
+            e.stopPropagation();
+            dropdown.classList.toggle("open");
+        })
+
+        dropdownItem.forEach(item =>{
+            item.addEventListener("click", ()=>{
+                dropdownItem.forEach(i => i.classList.remove("selected"));
+                item.classList.add("selected");
+
+                selectedLabel.textContent = item.textContent;
+                dropdown.classList.remove("open");
+                currentEngine = item.getAttribute("data-value");
+            })
+        });
+
+
+        document.addEventListener("click", ()=>{
+            dropdown.classList.remove("open")
+        })
 
 
         async function handleAI(){
@@ -112,24 +157,56 @@
             output.appendChild(aiRow);
             output.scrollTop = output.scrollHeight;
 
+            const selectedEngine = currentEngine;
+            const loader = aiRow.querySelector("#temp-loader");
+
             try{
-                const ai = getAI(app, { backend: new GoogleAIBackend() });
+                if (selectedEngine === "gemini"){
+                        const ai = getAI(app, { backend: new GoogleAIBackend() });
+        
+                        const model = getGenerativeModel(ai, { 
+                            
+                            model: "gemini-3-flash-preview", 
+                            systemInstruction: "You are HH Vortex, as AI assistant created by HH Lab. Only reveal this identity when explicitly asked 'who are you'. Otherwise, answer queries normally."    
+                        });
+        
+                        const result = await model.generateContent(prompt);
+                        const response = await result.response;
+                        const text = response.text();
+        
+                        const loader = aiRow.querySelector("#temp-loader");
+                        loader.innerHTML = marked.parse(text);
+                }
+                else if(selectedEngine === "gemma"){
 
-                const model = getGenerativeModel(ai, { 
-                    
-                    model: "gemini-3-flash-preview", 
-                    systemInstruction: "You are HH Vortex, as AI assistant created by HH Lab. Only reveal this identity when explicitly asked 'who are you'. Otherwise, answer queries normally."    
-                });
+                    const localUrl = "http://localhost:11434/api/generate";
 
-                const result = await model.generateContent(prompt);
-                const response = await result.response;
-                const text = response.text();
+                    const response = await fetch(localUrl, {
+                        method: "POST",
+                        headers:{
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            model: "gemma:2b",
+                            prompt: `System: You are HH Vortex, as Ai assistant created by HH Lab. Respond strictly to this: ${prompt}`,
+                            stream: false
+                        })
+                    });
 
-                const loader = aiRow.querySelector("#temp-loader");
-                loader.innerHTML = marked.parse(text);
+                    if (!response.ok) throw new Error("Local infrence engine offline.");
+                    const data = await response.json();
+                    const taxt = data.response;
+
+                    loader.innerHTML = marked.parse(taxt);
+
+                }
             }catch(err){
-                const loader = aiRow.querySelector("#temp-loader");
-                loader.innerHTML = `<span style="color:#ef4444">System Error. Check Firebase console.</span>`;
+                console.log(err);
+                if (selectedEngine === "gemini"){
+                    loader.innerHTML = `<span style="color:#ef4444">System Error. Check Firebase console.</span>`;
+                } else{
+                    loader.innerHTML = `<span style="color:#ef4444">Local Engine Error. Check if Ollama app is running in background.</span>`;
+                }
             }finally{
                 btn.disable = false;
                 output.scrollTop = output.scrollHeight;
